@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { fmt } from '../../utils';
+import { verdictColor } from '../../components';
+export async function getStaticPaths() {
+  const checks = await getCollection('checks', (e) => !e.data.draft);
+  return checks.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={d.title}>
+  <article>
+    <h1>{d.title}</h1>
+    <div class="meta">
+      <span class="verdict" style={`background:${verdictColor[d.verdict] ?? 'var(--none)'}`}>{d.verdict}</span>
+      　{d.content_type}・查核日期 {fmt(d.date)}<br />原始來源：{d.original_source}
+    </div>
+    <Content />
+  </article>
+</Base>

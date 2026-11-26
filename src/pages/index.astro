@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url, fmt } from '../utils';
+const issues = (await getCollection('issues', (e) => !e.data.draft)).sort((a, b) => +b.data.updated - +a.data.updated);
+const checks = (await getCollection('checks', (e) => !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base>
+  <h1>把議題攤開來，查核了再討論</h1>
+  <p class="lead">選舉一到，打開新聞和社群就像在看吵架。本站把台灣公共議題的數據、出處、權責與各方立場整理在一起，分清楚哪些是事實、哪些是價值取捨，讓立場不同的人也能從同一份事實開始討論。</p>
+
+  <h2>議題整理</h2>
+  <ul class="card-list">
+    {issues.map((e) => (
+      <li>
+        <a class="title" href={url(`/issues/${e.id}/`)}>{e.data.title}</a>
+        <div class="meta" style="margin:4px 0 0">更新 {fmt(e.data.updated)}・資料截至 {fmt(e.data.data_as_of)}</div>
+        <p>{e.data.summary}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>單篇查核</h2>
+  {checks.length === 0 ? <p class="notice">準備中：新聞、社群貼文與影片內容的單篇查核。</p> : (
+    <ul class="card-list">
+      {checks.slice(0, 5).map((e) => (
+        <li><a class="title" href={url(`/checks/${e.id}/`)}>{e.data.title}</a><p>{e.data.verdict}・{fmt(e.data.date)}</p></li>
+      ))}
+    </ul>
+  )}
+
+  <h2>怎麼讀本站</h2>
+  <ul>
+    <li>每個說法都標示「已證實／部分屬實／證據不足／錯誤／意見」，並附出處，可以自己點進去查。</li>
+    <li>每篇都分開寫「事實分歧」和「價值分歧」，並列出各方共識。</li>
+    <li>每篇開頭的「討論卡」可以直接轉傳到 LINE 群組。</li>
+    <li>看完整規則：<a href={url('/method/')}>查核方法</a>；發現錯誤：<a href={url('/corrections/')}>更正紀錄</a>。</li>
+  </ul>
+</Base>

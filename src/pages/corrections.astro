@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url } from '../utils';
+
+type Row = { date: string; before: string; after: string; title: string; href: string };
+const rows: Row[] = [];
+const collect = (body: string | undefined, title: string, href: string) => {
+  if (!body) return;
+  const idx = body.indexOf('## 更正紀錄');
+  if (idx < 0) return;
+  const lines = body.slice(idx).split('\n').filter((l) => l.trim().startsWith('|'));
+  for (const l of lines.slice(2)) {
+    const cells = l.split('|').slice(1, -1).map((c) => c.trim());
+    if (cells.length >= 3 && cells[0]) rows.push({ date: cells[0], before: cells[1], after: cells[2], title, href });
+  }
+};
+for (const e of await getCollection('issues', (e) => !e.data.draft)) collect(e.body, e.data.title, url(`/issues/${e.id}/`));
+for (const e of await getCollection('checks', (e) => !e.data.draft)) collect(e.body, e.data.title, url(`/checks/${e.id}/`));
+rows.sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base title="更正紀錄">
+  <h1>更正紀錄</h1>
+  <p class="lead">發現錯誤時，本站直接修正內文，並在這裡公開原說法與更正內容。歡迎讀者指正。</p>
+  {rows.length === 0 ? <p class="notice">目前沒有更正紀錄。</p> : (
+    <table>
+      <thead><tr><th>日期</th><th>文章</th><th>原說法</th><th>更正內容</th></tr></thead>
+      <tbody>
+        {rows.map((r) => <tr><td>{r.date}</td><td><a href={r.href}>{r.title}</a></td><td>{r.before}</td><td>{r.after}</td></tr>)}
+      </tbody>
+    </table>
+  )}
+</Base>

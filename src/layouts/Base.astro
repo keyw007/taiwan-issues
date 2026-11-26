@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+import { url, SITE_NAME, TAGLINE } from '../utils';
+interface Props { title?: string; description?: string }
+const { title, description = '把台灣公共議題的事實、出處與各方立場攤開來，查核了再討論。' } = Astro.props;
+const fullTitle = title ? `${title}｜${SITE_NAME}` : `${SITE_NAME}｜${TAGLINE}`;
+---
+<!doctype html>
+<html lang="zh-Hant-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href={url('/')}>{SITE_NAME}<small>{TAGLINE}</small></a>
+        <nav class="main">
+          <a href={url('/issues/')}>議題</a>
+          <a href={url('/checks/')}>單篇查核</a>
+          <a href={url('/method/')}>查核方法</a>
+          <a href={url('/corrections/')}>更正紀錄</a>
+        </nav>
+      </div>
+    </header>
+    <main><div class="wrap"><slot /></div></main>
+    <footer class="site">
+      <div class="wrap">
+        本站內容由 AI 協助蒐集與整理，經站主審核後發布；每項說法皆附出處，歡迎自行查證並來信指正。
+        <br />不代表任何政黨立場。
+      </div>
+    </footer>
+  </body>
+</html>

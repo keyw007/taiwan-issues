@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { url, fmt } from '../../utils';
+import { verdictColor } from '../../components';
+const checks = (await getCollection('checks', (e) => !e.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+---
+<Base title="單篇查核">
+  <h1>單篇查核</h1>
+  <p class="lead">針對新聞、社群貼文、影片與圖片的逐條查核。每篇都列出原文中有道理的部分，並分開事實問題與價值問題。</p>
+  {checks.length === 0 ? <p class="notice">第一批查核準備中。</p> : (
+    <ul class="card-list">
+      {checks.map((e) => (
+        <li>
+          <span class="verdict" style={`background:${verdictColor[e.data.verdict] ?? 'var(--none)'}`}>{e.data.verdict}</span>
+          <a class="title" href={url(`/checks/${e.id}/`)} style="margin-left:8px">{e.data.title}</a>
+          <p>{e.data.content_type}・{fmt(e.data.date)}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</Base>

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { fmt } from '../../utils';
+export async function getStaticPaths() {
+  const issues = await getCollection('issues', (e) => !e.data.draft);
+  return issues.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+<Base title={d.title} description={d.summary}>
+  <article>
+    <h1>{d.title}</h1>
+    <div class="meta">
+      {d.tags.map((t) => <span class="tag">{t}</span>)}
+      首次發布 {fmt(d.date)}・最後更新 {fmt(d.updated)}・資料截至 {fmt(d.data_as_of)}
+    </div>
+    <p class="notice">本文由 AI 協助蒐集整理、經站主審核。每項說法附出處；涉及司法案件者，起訴不等於定罪。</p>
+    <Content />
+  </article>
+  <script is:inline>
+    document.querySelectorAll('h2').forEach((h) => {
+      if (!h.textContent.startsWith('討論卡')) return;
+      const q = h.nextElementSibling;
+      if (!q || q.tagName !== 'BLOCKQUOTE') return;
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = '複製討論卡';
+      btn.onclick = async () => {
+        const text = q.innerText.replace('〔本文連結〕', location.href);
+        try { await navigator.clipboard.writeText(text); btn.textContent = '已複製'; }
+        catch { btn.textContent = '請手動選取複製'; }
+        setTimeout(() => (btn.textContent = '複製討論卡'), 2000);
+      };
+      q.after(btn);
+      q.innerHTML = q.innerHTML.replace('〔本文連結〕', location.href);
+    });
+  </script>
+</Base>
